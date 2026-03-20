@@ -1,0 +1,1285 @@
+/* ============================================================
+   MedRecord — Premium, Responsive & RTL Healthcare System
+   ============================================================ */
+
+/* ── Design Tokens ───────────────────────────────────────── */
+:root {
+    --primary:        #2563eb;
+    --primary-light:  #60a5fa;
+    --primary-dark:   #1e40af;
+    --secondary:      #64748b;
+    --success:        #10b981;
+    --danger:         #ef4444;
+    --warning:        #f59e0b;
+    --info:           #0ea5e9;
+
+    --bg-main:   #f8fafc;
+    --bg-card:   #ffffff;
+    --bg-hover:  #f1f5f9;
+
+    --text-main:  #0f172a;
+    --text-muted: #64748b;
+    --border:     #e2e8f0;
+
+    --sidebar-width:  280px;
+    --header-height:  80px;
+    --transition:     all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    --radius:         12px;
+    --radius-lg:      24px;
+    --shadow:         0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+    --shadow-hover:   0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+    --glass:          rgba(255, 255, 255, 0.7);
+    --glass-border:   rgba(255, 255, 255, 0.4);
+}
+
+/* ── Reset & Base ────────────────────────────────────────── */
+.medical-app *, .medical-app *::before, .medical-app *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.medical-app {
+    font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+    background: var(--bg-main);
+    color: var(--text-main);
+    overflow-x: hidden;
+    min-height: 100vh;
+}
+
+[dir="rtl"] .medical-app { font-family: 'Cairo', sans-serif !important; }
+
+.medical-app .hidden { display: none !important; }
+
+/* ensure media don't overflow their containers */
+.medical-app img, .medical-app video, .medical-app canvas, .medical-app iframe { max-width: 100%; height: auto; display: block; }
+
+/* make form rows wrap by default */
+.medical-app .form-row { display: flex; gap: 20px; flex-wrap: wrap; }
+.medical-app .form-group.half { flex: 1 1 45%; }
+
+
+/* ── Layout System ───────────────────────────────────────── */
+
+/* Auth Layout */
+.medical-app .auth-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.1), transparent),
+                radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.05), transparent);
+    padding: 24px;
+}
+
+.medical-app .auth-box {
+    width: 100%;
+    max-width: 460px;
+    padding: 40px;
+    animation: fadeIn 0.6s ease-out;
+    border-radius: var(--radius-lg);
+    box-sizing: border-box;
+}
+
+/* App Layout */
+.medical-app .app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.medical-app .sidebar {
+    width: var(--sidebar-width);
+    height: 100vh;
+    background: var(--bg-card);
+    border-right: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    flex-shrink: 0;
+    z-index: 50;
+    padding: 20px 0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Collapsed Sidebar State */
+.medical-app .sidebar-collapsed {
+    width: 80px !important;
+}
+
+.medical-app .sidebar-collapsed .logo-text,
+.medical-app .sidebar-collapsed .nav-item span,
+.medical-app .sidebar-collapsed .logout-text {
+    display: none !important;
+}
+
+.medical-app .sidebar-collapsed .nav-item,
+.medical-app .sidebar-collapsed .sidebar-header {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.medical-app .sidebar-collapsed .nav-item i {
+    margin: 0;
+    font-size: 20px;
+}
+
+[dir="rtl"] .medical-app .sidebar { left: auto; right: 0; border-right: none; border-left: 1px solid var(--border); }
+
+.medical-app .main-content {
+    flex: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-main);
+    overflow-y: auto;
+    transition: all 0.3s ease;
+}
+
+[dir="rtl"] .medical-app .main-content { margin-left: 0; margin-right: 0; }
+
+.medical-app .top-header {
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+    position: sticky;
+    top: 20px;
+    z-index: 900;
+    margin: 0 40px 30px;
+    border-radius: var(--radius);
+}
+
+.medical-app .dashboard-content {
+    padding: 0 40px 40px;
+}
+
+.medical-app .content-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.medical-app .page-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 10px;
+}
+
+/* Profile Hero */
+.medical-app .profile-hero {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(16, 185, 129, 0.05) 100%);
+    border: 1px solid var(--border);
+    transition: var(--transition);
+}
+
+.medical-app .profile-hero:hover {
+    transform: none;
+    box-shadow: var(--shadow);
+}
+
+/* Badges */
+.medical-app .status-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.medical-app .status-badge.approved { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+.medical-app .status-badge.pending { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+.medical-app .status-badge.rejected { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+
+/* Tables */
+.medical-app .table-container {
+    background: white;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.medical-app table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.medical-app table th {
+    background: var(--bg-main);
+    color: var(--text-muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 12px;
+    text-align: left;
+    font-weight: 600;
+}
+
+.medical-app table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+
+/* ── Components ──────────────────────────────────────────── */
+
+.medical-app .glass-effect {
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow);
+}
+
+/* Logo */
+.medical-app .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 30px;
+    margin-bottom: 40px;
+    color: var(--primary);
+    font-size: 24px;
+}
+
+.medical-app .logo.center { justify-content: center; padding: 0; }
+
+/* Navigation */
+.medical-app .nav-menu { display: flex; flex-direction: column; gap: 8px; }
+
+.medical-app .nav-item {
+    margin: 4px 12px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.medical-app .nav-item i { 
+    font-size: 18px; 
+    width: 24px; 
+    text-align: center;
+    transition: transform 0.2s ease;
+}
+
+.medical-app .nav-item:hover { 
+    background: var(--bg-hover); 
+    color: var(--primary); 
+    transform: translateX(4px);
+}
+
+.medical-app .sidebar-collapsed .nav-item:hover {
+    transform: scale(1.1);
+}
+
+.medical-app .nav-item.active { 
+    background: var(--primary); 
+    color: white !important; 
+    box-shadow: 0 8px 16px -4px rgba(37, 99, 235, 0.25);
+}
+
+.medical-app .nav-item.active i {
+    color: white;
+}
+
+/* Buttons */
+.medical-app .btn {
+    padding: 12px 24px;
+    border-radius: var(--radius);
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    min-height: 44px;
+    min-width: 44px;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.medical-app .primary-btn { background: var(--primary); color: white; }
+.medical-app .primary-btn:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 8px 20px -5px rgba(37, 99, 235, 0.4); }
+
+/* Temporary style for development-only danger button */
+.medical-app .danger-btn { background: #e53e3e; color: white; }
+.medical-app .danger-btn:hover { background: #c53030; transform: translateY(-2px); box-shadow: 0 8px 20px -5px rgba(229, 62, 62, 0.4); }
+
+.medical-app .secondary-btn { background: white; color: var(--text-main); border: 1px solid var(--border); }
+.medical-app .secondary-btn:hover { background: var(--bg-hover); border-color: var(--primary-light); }
+
+.medical-app .text-btn { background: transparent; color: var(--primary); padding: 8px 16px; }
+.medical-app .text-btn:hover { background: rgba(37, 99, 235, 0.05); }
+
+.medical-app .icon-btn { 
+    width: 44px; 
+    height: 44px; 
+    padding: 0;
+    border-radius: 50%; 
+    background: var(--bg-card); 
+    border: 1px solid var(--border); 
+    color: var(--text-muted); 
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.medical-app .icon-btn:hover { color: var(--primary); border-color: var(--primary-light); }
+
+.medical-app .btn.full-width { width: 100%; }
+.medical-app .btn.small { padding: 8px 16px; font-size: 12px; }
+
+/* Cards & Grid */
+.medical-app .card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 30px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+}
+
+.medical-app .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+
+.medical-app .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.medical-app .card-header h2 { font-size: 18px; font-weight: 700; color: var(--text-main); }
+
+.medical-app .content-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+}
+
+.medical-app .dashboard-widgets {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+}
+
+/* Forms */
+.medical-app .form-group { margin-bottom: 20px; }
+.medical-app .form-group label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.medical-app .form-row { display: flex; gap: 20px; }
+.medical-app .form-group.half { flex: 1; }
+
+.medical-app input {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--bg-main);
+    font-family: inherit;
+    font-size: 14px;
+    transition: var(--transition);
+    min-height: 44px;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.medical-app select,
+.medical-app textarea {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--bg-main);
+    font-family: inherit;
+    font-size: 14px;
+    transition: var(--transition);
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.medical-app input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); background: white; }
+
+/* Doctor Fields */
+.medical-app .doctor-fields {
+    background: rgba(37, 99, 235, 0.05);
+    border: 1px solid rgba(37, 99, 235, 0.2);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.medical-app .doctor-fields.hidden {
+    display: none !important;
+}
+
+.medical-app .doctor-fields .form-group {
+    margin-bottom: 15px;
+}
+
+.medical-app .doctor-fields label {
+    font-weight: 600;
+    color: var(--primary-dark);
+}
+
+/* Avatars */
+.medical-app .avatar-container { 
+    position: relative; 
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.medical-app .avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 18px;
+    overflow: hidden;
+    border: 2px solid white;
+    box-shadow: var(--shadow);
+    min-width: 48px;
+    min-height: 48px;
+}
+
+.medical-app .avatar img { width: 100%; height: 100%; object-fit: cover; }
+.medical-app .avatar.small { 
+    width: 44px; 
+    height: 44px; 
+    font-size: 14px;
+    min-width: 44px;
+    min-height: 44px;
+}
+.medical-app .avatar.large { 
+    width: 120px; 
+    height: 120px; 
+    font-size: 40px;
+    min-width: 120px;
+    min-height: 120px;
+}
+
+.avatar-overlay {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    background: var(--primary);
+    color: white;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    border: 2px solid white;
+    opacity: 0;
+    transition: 0.2s;
+}
+
+.medical-app .avatar-container:hover .avatar-overlay { opacity: 1; transform: scale(1.1); }
+
+/* Messaging System */
+.medical-app .chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.medical-app .message-wrapper { display: flex; width: 100%; }
+.medical-app .message-wrapper.me { justify-content: flex-end; }
+.medical-app .message-wrapper.them { justify-content: flex-start; }
+
+.medical-app .message-bubble {
+    max-width: 80%;
+    padding: 12px 18px;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 1.5;
+    position: relative;
+}
+
+.medical-app .me .message-bubble { background: var(--primary); color: white; border-bottom-right-radius: 4px; }
+.medical-app .them .message-bubble { background: white; color: var(--text-main); border-bottom-left-radius: 4px; border: 1px solid var(--border); }
+
+.medical-app .message-time { font-size: 10px; margin-top: 4px; opacity: 0.7; }
+.medical-app .me .message-time { text-align: right; }
+
+/* Header Elements */
+.medical-app .header-left, .medical-app .header-right { display: flex; align-items: center; gap: 15px; }
+
+.medical-app .search-bar {
+    display: flex;
+    align-items: center;
+    background: var(--bg-main);
+    padding: 0 15px;
+    border-radius: 30px;
+    width: 100%;
+    max-width: 320px;
+    border: 1px solid var(--border);
+}
+
+.medical-app .search-bar i { color: var(--text-muted); font-size: 14px; }
+.medical-app .search-bar input { background: transparent; border: none; padding: 10px; font-size: 13px; box-shadow: none; flex: 1; width: auto; }
+.medical-app .search-bar button { padding: 6px 14px; border-radius: 20px; font-size: 12px; }
+
+
+.hamburger { 
+    display: none; 
+    background: transparent; 
+    border: none; 
+    font-size: 20px; 
+    color: var(--text-main); 
+    cursor: pointer;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius);
+    transition: var(--transition);
+}
+
+.hamburger:hover {
+    background: var(--bg-hover);
+    color: var(--primary);
+}
+/* Header Profile */
+.medical-app .user-profile-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-left: 15px;
+    border-left: 1px solid var(--border);
+}
+
+[dir="rtl"] .medical-app .user-profile-header {
+    padding-left: 0;
+    padding-right: 15px;
+    border-left: none;
+    border-right: 1px solid var(--border);
+}
+
+.medical-app .user-meta-header {
+    display: flex;
+    flex-direction: column;
+}
+
+.medical-app .user-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.medical-app .logout-btn {
+    color: var(--danger) !important;
+}
+
+.medical-app .logout-btn:hover {
+    background: rgba(239, 68, 68, 0.1) !important;
+    border-color: var(--danger) !important;
+}
+
+/* Notifications Dropdown */
+#notifDropdown {
+    transform-origin: top right;
+    animation: scaleIn 0.3s ease;
+}
+
+.notif-item {
+    padding: 12px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.notif-item:hover { background: var(--bg-hover); }
+.notif-item.unread { background: rgba(37, 99, 235, 0.03); border-left: 3px solid var(--primary); }
+[dir="rtl"] .notif-item.unread { border-left: none; border-right: 3px solid var(--primary); }
+
+.notif-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: var(--danger);
+    color: white;
+    font-size: 10px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    border: 2px solid var(--bg-card);
+}
+
+/* Modals */
+.medical-app .modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.modal-content {
+    width: 100%;
+    max-width: 600px;
+    padding: 20px;
+    max-height: 90vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Toast */
+.toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 24px;
+    border-radius: 30px;
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    z-index: 3000;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    animation: slideUp 0.4s ease;
+}
+
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+.toast.info { background: var(--info); }
+
+/* Sidebar transitions */
+.sidebar {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow-x: hidden;
+}
+
+/* Desktop collapsed state (optional, kept for future use) */
+.sidebar-collapsed-desktop {
+    width: 0 !important;
+    min-width: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    border-right: none !important;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ── Mobile Responsiveness (Neutralized Legacy) ──────────── */
+/* 
+
+/* ────────────────────────────────────────────────────────── 
+   TABLET & MEDIUM DEVICES (769px - 1024px)
+   ────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+    :root { --sidebar-width: 260px; }
+    .top-header, .dashboard-content { padding: 0 24px 24px; margin: 15px 24px; }
+    .page-title { font-size: 26px; }
+    .dashboard-widgets { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+    .content-grid { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+}
+
+/* ────────────────────────────────────────────────────────── 
+   SMALL TABLETS & LARGE PHONES (481px - 768px)
+   ────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    :root {
+        --sidebar-width: 280px;
+        --header-height: auto;
+    }
+
+    /* Navigation & Layout */
+    .hamburger { display: block; }
+    .sidebar {
+        /* On mobile, sidebar becomes a fixed overlay that slides in */
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        transform: translateX(-100%);
+        width: 280px;
+        height: 100vh;
+        overflow-y: auto;
+        box-shadow: none;
+        z-index: 1000;
+        transition: transform 0.3s ease;
+    }
+    
+    [dir="rtl"] .sidebar { 
+        left: auto;
+        right: 0;
+        transform: translateX(100%);
+    }
+    
+    .sidebar.open { 
+        transform: translateX(0);
+        box-shadow: 20px 0 50px rgba(0,0,0,0.2);
+    }
+    
+    [dir="rtl"] .sidebar.open { 
+        box-shadow: -20px 0 50px rgba(0,0,0,0.2);
+    }
+    
+    /* Main content takes full width on mobile */
+    .main-content { 
+        margin-left: 0 !important; 
+        margin-right: 0 !important; 
+    }
+    
+    /* Header adjustments */
+    .top-header { 
+        margin: 10px;
+        padding: 15px;
+        top: 10px;
+        height: auto;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .dashboard-content { 
+        padding: 0 15px 15px;
+    }
+    
+    /* Search bar adjustments */
+    .search-bar { 
+        width: 100%;
+        max-width: 100%;
+        margin-top: 10px;
+    }
+    .search-bar input { 
+        flex: 1;
+        width: auto;
+    }
+    
+    /* Header layout */
+    .header-left { 
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        gap: 10px;
+    }
+    
+    /* Sidebar overlay */
+    .sidebar-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.3);
+        z-index: 999;
+        display: none;
+    }
+    
+    .sidebar.open ~ .sidebar-overlay,
+    .sidebar.open + .sidebar-overlay { 
+        display: block;
+    }
+    
+    /* Form layout */
+    .form-row { 
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .form-group.half { 
+        flex: 1 1 100%;
+    }
+    
+    /* Grid layouts */
+    .content-grid { 
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .dashboard-widgets { 
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    /* Card sizing */
+    .card {
+        padding: 24px 20px;
+        border-radius: 16px;
+    }
+    
+    /* Profile hero */
+    .medical-app .profile-hero {
+        padding: 20px 15px !important;
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .medical-app .profile-hero > div {
+        text-align: center;
+    }
+    
+    .medical-app .profile-hero h1 { 
+        font-size: 24px !important;
+    }
+    
+    /* Header elements */
+    .medical-app .header-right { 
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    
+    .medical-app .user-meta-header { 
+        display: none;
+    }
+    
+    .medical-app .avatar.large { 
+        width: 100px;
+        height: 100px;
+    }
+    
+    /* Button sizing for touch */
+    .medical-app .btn {
+        padding: 12px 24px;
+        font-size: 14px;
+        min-height: 44px;
+        min-width: 44px;
+    }
+    
+    .medical-app .btn.small {
+        padding: 10px 16px;
+        min-height: 40px;
+    }
+    
+    .btn.full-width {
+        width: 100%;
+    }
+    
+    /* Typography */
+    .medical-app .page-title { 
+        font-size: 24px;
+        margin-bottom: 15px;
+    }
+    
+    .medical-app h1 { font-size: 24px; }
+    .medical-app h2 { font-size: 18px; }
+    .medical-app h3 { font-size: 16px; }
+    
+    /* Tables */
+    .medical-app .table-container {
+        overflow-x: auto;
+        font-size: 13px;
+    }
+    
+    .medical-app table th,
+    .medical-app table td {
+        padding: 10px 8px;
+        font-size: 12px;
+    }
+    
+    /* Spacing adjustments */
+    .medical-app .mb-4 { margin-bottom: 20px; }
+    .medical-app .mt-5 { margin-top: 20px; }
+    .medical-app .mt-3 { margin-top: 15px; }
+    
+    /* Message bubbles */
+    .medical-app .message-bubble {
+        max-width: 85%;
+        font-size: 14px;
+        padding: 12px 16px;
+    }
+    
+    /* Icons */
+    .medical-app .icon-btn {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+    }
+    
+    /* Notification dropdown */
+    #notifDropdown {
+        width: 90vw !important;
+        max-width: 320px;
+        left: -30vw !important;
+        right: auto !important;
+    }
+    
+    [dir="rtl"] #notifDropdown {
+        left: auto !important;
+        right: -30vw !important;
+    }
+}
+
+/* ────────────────────────────────────────────────────────── 
+   SMALL PHONES & PORTRAIT MODE (320px - 480px)
+   ────────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+    :root {
+        --radius: 10px;
+        --radius-lg: 16px;
+    }
+
+    /* Auth box */
+    .auth-box { 
+        padding: 24px 20px;
+        max-width: 100%;
+        border-radius: var(--radius-lg);
+    }
+    
+    .auth-container {
+        padding: 12px;
+    }
+    
+    /* Typography */
+    .page-title { 
+        font-size: 20px;
+        margin-bottom: 12px;
+    }
+    
+    .medical-app h1 { font-size: 20px; }
+    .medical-app h2 { font-size: 16px; }
+    .medical-app h3 { font-size: 14px; }
+    
+    .medical-app .auth-form h2 {
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+    
+    /* Header */
+    .medical-app .top-header { 
+        padding: 12px;
+        margin: 5px;
+        gap: 8px;
+    }
+    
+    .medical-app .dashboard-content { 
+        padding: 0 12px 12px;
+    }
+    
+    /* Buttons */
+    .medical-app .btn { 
+        padding: 12px 20px;
+        font-size: 13px;
+        min-height: 44px;
+    }
+    
+    .medical-app .btn.small {
+        padding: 10px 14px;
+        font-size: 12px;
+        min-height: 40px;
+    }
+    
+    .btn.full-width {
+        width: 100%;
+    }
+    
+    /* Search bar */
+    .medical-app .search-bar { 
+        max-width: 100%;
+        width: 100%;
+    }
+    
+    /* Cards */
+    .medical-app .card {
+        padding: 20px 16px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+    }
+    
+    .medical-app .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    
+    .medical-app .card-header h2 {
+        font-size: 16px;
+        margin-bottom: 0;
+    }
+    
+    /* Forms */
+    .form-group { 
+        margin-bottom: 16px;
+    }
+    
+    .form-group label {
+        font-size: 12px;
+        margin-bottom: 6px;
+    }
+    
+    input,
+    select,
+    textarea {
+        padding: 12px 14px;
+        font-size: 14px;
+        border-radius: var(--radius);
+    }
+    
+    /* Message bubbles */
+    .medical-app .message-bubble {
+        max-width: 90%;
+        padding: 10px 14px;
+        font-size: 13px;
+        border-radius: 16px;
+    }
+    
+    /* Icons */
+    .medical-app .icon-btn {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        min-height: 40px;
+    }
+    
+    .medical-app .avatar {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+    }
+    
+    .medical-app .avatar.small {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+        min-height: 38px;
+    }
+    
+    .medical-app .avatar.large {
+        width: 80px;
+        height: 80px;
+    }
+    
+    /* Tables */
+    .table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        font-size: 11px;
+    }
+    
+    table th,
+    table td {
+        padding: 8px 6px;
+        font-size: 11px;
+    }
+    
+    /* Logo */
+    .logo {
+        font-size: 18px;
+        margin-bottom: 24px;
+        padding: 0 16px;
+    }
+    
+    .logo i {
+        font-size: 20px;
+    }
+    
+    /* Navigation */
+    .nav-item {
+        margin: 0 12px;
+        padding: 12px 16px;
+        font-size: 13px;
+    }
+    
+    .nav-item i {
+        font-size: 16px;
+    }
+    
+    .nav-item span {
+        display: inline;
+    }
+    
+    /* Spacing utilities */
+    .medical-app .mb-4 { margin-bottom: 16px; }
+    .medical-app .mt-5 { margin-top: 16px; }
+    .medical-app .mt-3 { margin-top: 12px; }
+    .mr-2 { margin-right: 8px; }
+    
+    /* Notification dropdown */
+    #notifDropdown {
+        width: 100vw !important;
+        max-width: calc(100vw - 20px);
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        border-radius: var(--radius-lg);
+    }
+    
+    [dir="rtl"] #notifDropdown {
+        left: auto !important;
+        right: 50% !important;
+        transform: translateX(50%) !important;
+    }
+    
+    /* Modal adjustments */
+    .modal-content {
+        max-width: 100%;
+        padding: 12px;
+        width: calc(100% - 24px);
+    }
+    
+    .medical-app .modal {
+        padding: 0 12px;
+    }
+}
+
+/* ────────────────────────────────────────────────────────── 
+   EXTRA SMALL PHONES (max-width: 360px)
+   ────────────────────────────────────────────────────────── */
+@media (max-width: 360px) {
+    .auth-box { 
+        padding: 20px 16px;
+    }
+    
+    .page-title { 
+        font-size: 18px;
+    }
+    
+    .btn {
+        padding: 11px 18px;
+        font-size: 12px;
+    }
+    
+    .sidebar {
+        width: 240px;
+    }
+}
+
+
+
+ */
+
+/* ── Advanced Messaging System ───────────────────────────── */
+.messaging-layout {
+    display: flex;
+    height: 600px;
+    overflow: hidden;
+    padding: 0 !important;
+}
+
+.messaging-sidebar {
+    width: 300px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+}
+
+[dir="rtl"] .messaging-sidebar { border-right: none; border-left: 1px solid var(--border); }
+
+.messaging-search {
+    padding: 15px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+}
+
+.conversations-list { flex: 1; overflow-y: auto; }
+
+.conversation-item {
+    padding: 15px;
+    display: flex;
+    gap: 12px;
+    cursor: pointer;
+    transition: var(--transition);
+    border-bottom: 1px solid #f8fafc;
+}
+
+.conversation-item:hover { background: var(--bg-hover); }
+.conversation-item.active { background: rgba(37, 99, 235, 0.05); border-left: 3px solid var(--primary); }
+[dir="rtl"] .conversation-item.active { border-left: none; border-right: 3px solid var(--primary); }
+
+.conversation-info { flex: 1; min-width: 0; }
+.conversation-top { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.partner-name { font-weight: 600; font-size: 14px; }
+.last-date { font-size: 11px; color: var(--text-muted); }
+.last-message { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.messaging-main { flex: 1; display: flex; flex-direction: column; background: #fff; }
+.chat-header { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; min-height: 65px; }
+.messages-container { flex: 1; padding: 20px; overflow-y: auto; background: var(--bg-main); display: flex; flex-direction: column; gap: 15px; }
+
+.message-row { display: flex; width: 100%; }
+.message-row.me { justify-content: flex-end; }
+.message-row.them { justify-content: flex-start; }
+
+.message-bubble { 
+    max-width: 70%; 
+    padding: 10px 15px; 
+    border-radius: 12px; 
+    font-size: 14px; 
+    position: relative; 
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.message-row.me .message-bubble { background: var(--primary); color: white; border-bottom-right-radius: 2px; }
+.message-row.them .message-bubble { background: white; color: var(--text-main); border-bottom-left-radius: 2px; border: 1px solid var(--border); }
+
+.message-time { font-size: 10px; margin-top: 4px; opacity: 0.7; }
+.message-row.me .message-time { text-align: right; }
+
+.chat-input-area { padding: 15px; border-top: 1px solid var(--border); display: flex; gap: 10px; }
+.chat-input-area input { flex: 1; }
+
+.search-results-popover {
+    position: absolute;
+    top: 100%;
+    left: 15px;
+    right: 15px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-hover);
+    z-index: 100;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.search-result-item { padding: 10px 15px; cursor: pointer; transition: 0.2s; }
+.search-result-item:hover { background: var(--bg-hover); }
+
+
+/* ── Animations ──────────────────────────────────────────── */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideUp { from { opacity: 0; transform: translate(-50%, 40px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes scaleIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+.stagger-1 { animation: fadeIn 0.4s both; }
+.stagger-2 { animation: fadeIn 0.4s both 0.1s; }
+.stagger-3 { animation: fadeIn 0.4s both 0.2s; }
+.stagger-4 { animation: fadeIn 0.4s both 0.3s; }

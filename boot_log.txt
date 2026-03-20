@@ -1,0 +1,3 @@
+DB authenticate OK
+SQL mode cleared
+FULL ERROR: Too many keys specified; max 64 keys allowed

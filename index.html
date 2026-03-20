@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- viewport meta ensures proper scaling on mobile devices -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>MedRecord - Digital Health System</title>
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="MedRecord">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 
+                            400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 
+                            800: '#1e40af', 900: '#1e3a8a',
+                        },
+                        secondary: '#64748b',
+                        success: '#10b981',
+                        danger: '#ef4444',
+                        surface: {
+                            50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 300: '#cbd5e1',
+                            400: '#94a3b8', 500: '#64748b', 600: '#475569', 700: '#334155',
+                            800: '#1e293b', 900: '#0f172a',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'Inter', 'system-ui', 'sans-serif'],
+                        arabic: ['Cairo', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        'xl': '1rem',
+                        '2xl': '1.5rem',
+                        '3xl': '2rem',
+                    },
+                    backdropBlur: {
+                        xs: '2px',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+</head>
+<body>
+    <div class="medical-app">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Auth Section -->
+    <div id="authContainer" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 via-white to-primary-100 p-4 md:p-8">
+        <div class="w-full max-w-xl p-6 md:p-10 bg-white/80 backdrop-blur-2xl rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-white/40 stagger-1">
+            <div class="flex flex-col items-center mb-8">
+                <div class="w-16 h-16 bg-primary-600 rounded-2xl flex items-center justify-center shadow-lg shadow-primary-200 mb-4 rotate-3 hover:rotate-0 transition-transform duration-300">
+                    <i class="fa-solid fa-heart-pulse text-3xl text-white"></i>
+                </div>
+                <h1 class="text-3xl font-extrabold text-surface-900 tracking-tight">MedRecord</h1>
+                <p class="text-surface-500 text-sm mt-1">Healthcare made simple</p>
+            </div>
+            
+            <form id="loginForm" class="space-y-6" onsubmit="return app.auth.login(event)">
+                <div class="text-center mb-2">
+                    <h2 class="text-2xl font-bold text-surface-900" data-i18n="login_title">Welcome Back</h2>
+                    <p class="text-surface-500 text-sm">Please enter your details</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="form-group">
+                        <label class="block text-sm font-semibold text-surface-700 mb-1.5 ml-1">Login as</label>
+                        <select id="loginRole" class="w-full px-4 py-3 rounded-xl border border-surface-200 bg-white/50 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all appearance-none cursor-pointer">
+                            <option value="auto">Patient / Doctor</option>
+                            <option value="hospital">Hospital</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="block text-sm font-semibold text-surface-700 mb-1.5 ml-1" data-i18n="login_id_label">Phone or National ID</label>
+                        <input type="text" id="loginId" required placeholder="01XXXXXXXXX" class="w-full px-4 py-3 rounded-xl border border-surface-200 bg-white/50 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all shadow-sm">
+                    </div>
+                    <div class="form-group">
+                        <label class="block text-sm font-semibold text-surface-700 mb-1.5 ml-1" data-i18n="password">Password</label>
+                        <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-surface-200 bg-white/50 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all shadow-sm">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-4 bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-2xl transition-all shadow-xl shadow-primary-100 hover:shadow-primary-200 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 group" data-i18n="login_btn">
+                    <span>Login</span>
+                    <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                </button>
+
+                <div class="text-center pt-4 border-t border-surface-100">
+                    <span class="text-surface-500 text-sm" data-i18n="no_account">Don't have an account?</span> 
+                    <a href="#" onclick="app.ui.showRegister()" class="text-primary-600 font-bold hover:text-primary-700 ml-1 transition-colors" data-i18n="register_link">Register here</a>
+                </div>
+            </form>
+
+            <form id="registerForm" class="hidden space-y-5" onsubmit="return app.auth.register(event)">
+                <div class="text-center mb-2">
+                    <h2 class="text-2xl font-bold text-surface-900" data-i18n="register_title">Create Account</h2>
+                    <p class="text-surface-500 text-sm">Join our healthcare network</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="form-group">
+                        <label class="block text-sm font-semibold text-surface-700 mb-1.5 ml-1">Account Type *</label>
+                        <select id="regRole" required onchange="app.auth.updateRegisterUI()" class="w-full px-4 py-3 rounded-xl border border-surface-200 bg-white/50 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all appearance-none cursor-pointer">
+                            <option value="">Select Type...</option>
+                            <option value="patient">Patient</option>
+                            <option value="doctor">Doctor</option>
+                            <option value="hospital">Hospital</option>
+                        </select>
+                    </div>
+
+                    <div id="nationalIdGroup" class="form-group">
+                        <label class="block text-sm font-semibold text-surface-700 mb-1.5 ml-1" data-i18n="national_id">National ID</label>
+                        <input type="text" id="regId" required placeholder="2XXXXXXXXXXXXX" class="w-full px-4 py-3 rounded-xl border border-surface-200 bg-white/50 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all shadow-sm">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="block text-sm font-semibold text-surface-700 mb-1.5 ml-1" data-i18n="full_name">Full Name</label>
+                        <input type="text" id="regName" required placeholder="Full name" class="w-full px-4 py-3 rounded-xl border border-surface-200 bg-white/50 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all shadow-sm">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="form-group">
+                            <label class="block text-sm font-semibold text-surface-700 mb-1.5 ml-1" data-i18n="phone">Phone Number</label>
+                            <input type="tel" id="regPhone" required placeholder="01XXXXXXXXX" class="w-full px-4 py-3 rounded-xl border border-surface-200 bg-white/50 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all shadow-sm">
+                        </div>
+                        <div class="form-group">
+                            <label class="block text-sm font-semibold text-surface-700 mb-1.5 ml-1" data-i18n="email">Email</label>
+                            <input type="email" id="regEmail" placeholder="optional@email.com" class="w-full px-4 py-3 rounded-xl border border-surface-200 bg-white/50 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all shadow-sm">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="block text-sm font-semibold text-surface-700 mb-1.5 ml-1" data-i18n="password">Password</label>
+                        <input type="password" id="regPassword" required placeholder="••••••••" minlength="8" class="w-full px-4 py-3 rounded-xl border border-surface-200 bg-white/50 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all shadow-sm">
+                        <p class="text-[10px] text-surface-400 mt-1 ml-1 leading-tight">Min 8 characters, letters & numbers</p>
+                    </div>
+
+                    <!-- DOCTOR/HOSPITAL/PERSONAL Fields with same modern styling -->
+                    <div id="doctorFields" class="hidden p-4 bg-primary-50/50 rounded-2xl border border-primary-100 space-y-4">
+                        <div class="form-group">
+                            <label class="block text-sm font-semibold text-primary-700 mb-1.5">Specialization *</label>
+                            <select id="regSpecialization" class="w-full px-4 py-3 rounded-xl border border-primary-200 bg-white focus:ring-2 focus:ring-primary-500 outline-none transition-all cursor-pointer">
+                                <option value="">Loading...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="block text-sm font-semibold text-primary-700 mb-1.5">License ID *</label>
+                            <input type="file" id="regLicenseId" accept=".pdf,.jpg,.jpeg,.png" class="w-full text-xs text-surface-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100 cursor-pointer">
+                        </div>
+                        <div class="form-group">
+                            <label class="block text-sm font-semibold text-primary-700 mb-1.5">Certificates *</label>
+                            <input type="file" id="regCertificates" accept=".pdf,.jpg,.jpeg,.png" multiple class="w-full text-xs text-surface-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div id="hospitalFields" class="hidden p-4 bg-surface-50/50 rounded-2xl border border-surface-200 space-y-4">
+                        <div class="form-group">
+                            <label class="block text-sm font-semibold text-surface-700 mb-1.5">Hospital Address *</label>
+                            <input type="text" id="regHospitalAddress" placeholder="Full address" class="w-full px-4 py-3 rounded-xl border border-surface-200 focus:ring-2 focus:ring-primary-500 outline-none transition-all bg-white">
+                        </div>
+                        <div class="form-group">
+                            <label class="block text-sm font-semibold text-surface-700 mb-1.5">Verification Doc *</label>
+                            <input type="file" id="regHospitalDocument" accept=".pdf" class="w-full text-xs text-surface-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div id="personalFields" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="form-group">
+                                <label class="block text-sm font-semibold text-surface-700 mb-1.5 ml-1">Age</label>
+                                <input type="number" id="regAge" min="1" max="150" placeholder="25" class="w-full px-4 py-3 rounded-xl border border-surface-200 bg-white/50 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all shadow-sm">
+                            </div>
+                            <div class="form-group">
+                                <label class="block text-sm font-semibold text-surface-700 mb-1.5 ml-1">DOB</label>
+                                <input type="date" id="regDOB" class="w-full px-4 py-3 rounded-xl border border-surface-200 bg-white/50 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all shadow-sm">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="form-group">
+                                <label class="block text-sm font-semibold text-surface-700 mb-1.5 ml-1">Gender</label>
+                                <select id="regGender" class="w-full px-4 py-3 rounded-xl border border-surface-200 bg-white/50 focus:ring-2 focus:ring-primary-500 outline-none transition-all appearance-none">
+                                    <option value="">Select...</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="block text-sm font-semibold text-surface-700 mb-1.5 ml-1">City</label>
+                                <input type="text" id="regCity" placeholder="City" class="w-full px-4 py-3 rounded-xl border border-surface-200 bg-white/50 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all shadow-sm">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="block text-sm font-semibold text-surface-700 mb-1.5 ml-1">Governorate *</label>
+                            <select id="regGov" required class="w-full px-4 py-3 rounded-xl border border-surface-200 bg-white/50 focus:ring-2 focus:ring-primary-500 outline-none transition-all cursor-pointer">
+                                <option value="" disabled selected>Select Governorate...</option>
+                                <option value="Cairo">Cairo</option><option value="Giza">Giza</option><option value="Alexandria">Alexandria</option>
+                                <option value="Dakahlia">Dakahlia</option><option value="Red Sea">Red Sea</option><option value="Beheira">Beheira</option>
+                                <option value="Fayoum">Fayoum</option><option value="Gharbia">Gharbia</option><option value="Ismailia">Ismailia</option>
+                                <option value="Menofia">Menofia</option><option value="Minya">Minya</option><option value="Qalyubia">Qalyubia</option>
+                                <option value="New Valley">New Valley</option><option value="Suez">Suez</option><option value="Aswan">Aswan</option>
+                                <option value="Assiut">Assiut</option><option value="Beni Suef">Beni Suef</option><option value="Port Said">Port Said</option>
+                                <option value="Damietta">Damietta</option><option value="Sharkia">Sharkia</option><option value="South Sinai">South Sinai</option>
+                                <option value="Kafr El Sheikh">Kafr El Sheikh</option><option value="Matrouh">Matrouh</option><option value="Luxor">Luxor</option>
+                                <option value="Qena">Qena</option><option value="North Sinai">North Sinai</option><option value="Sohag">Sohag</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-4 bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-2xl transition-all shadow-xl shadow-primary-100 hover:shadow-primary-200 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 group" data-i18n="register_btn">
+                    <span>Register</span>
+                    <i class="fa-solid fa-user-plus group-hover:scale-110 transition-transform"></i>
+                </button>
+                
+                <div class="text-center pt-4 border-t border-surface-100">
+                    <span class="text-surface-500 text-sm" data-i18n="has_account">Already have an account?</span> 
+                    <a href="#" onclick="app.ui.showLogin()" class="text-primary-600 font-bold hover:text-primary-700 ml-1 transition-colors" data-i18n="login_link">Login here</a>
+                </div>
+            </form>
+        </div>
+    </div>    </form>    <!-- App Section -->
+    <div id="appContainer" class="hidden h-screen bg-surface-50 flex overflow-hidden">
+        <div class="sidebar-overlay fixed inset-0 bg-surface-900/40 backdrop-blur-sm z-40 hidden lg:hidden" id="sidebarOverlay" onclick="app.ui.closeSidebar()"></div>
+
+        <!-- Sidebar (inline on desktop, overlay on mobile) -->
+        <aside class="sidebar w-64 h-screen bg-white border-r border-surface-200 flex-shrink-0 flex flex-col shadow-2xl lg:shadow-none fixed lg:sticky top-0 left-0 z-50 -translate-x-full lg:translate-x-0 transition-all duration-300" id="sidebar">
+            <!-- Mobile Close Button -->
+            <button class="lg:hidden absolute top-6 right-6 w-10 h-10 flex items-center justify-center text-surface-400 hover:text-surface-900 hover:bg-surface-50 rounded-xl transition-all" onclick="app.ui.closeSidebar()">
+                <i class="fa-solid fa-times text-xl"></i>
+            </button>
+
+            <div class="p-8 flex items-center gap-3 sidebar-header">
+                <div class="w-10 h-10 bg-primary-600 rounded-xl flex items-center justify-center shadow-lg shadow-primary-100 shrink-0">
+                    <i class="fa-solid fa-heart-pulse text-xl text-white"></i>
+                </div>
+                <span class="text-xl font-extrabold text-surface-900 tracking-tight logo-text transition-opacity duration-300">MedRecord</span>
+            </div>
+            
+            <nav class="flex-1 px-4 py-2 space-y-1 overflow-y-auto nav-menu" id="navMenu">
+                <!-- Navigation items injected via JS -->
+            </nav>
+
+            <div class="p-6 border-t border-surface-100 bg-surface-50/30">
+                <button class="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-danger hover:bg-danger/10 rounded-xl transition-all group" onclick="app.auth.logout()">
+                    <i class="fa-solid fa-right-from-bracket group-hover:-translate-x-1 transition-transform"></i>
+                    <span class="logout-text">Sign Out</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col min-w-0 overflow-auto">
+            <header class="h-20 bg-white/80 backdrop-blur-xl border-b border-surface-100 sticky top-0 z-40 px-4 md:px-8 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-4 flex-1">
+                    <button class="w-10 h-10 flex items-center justify-center text-surface-600 hover:bg-surface-100 rounded-xl transition-all" id="hamburgerBtn" onclick="app.ui.toggleSidebar()">
+                        <i class="fa-solid fa-bars-staggered text-xl"></i>
+                    </button>
+                    
+                    <div class="hidden md:flex items-center flex-1 max-w-lg">
+                        <div class="relative w-full group hidden" id="doctorSearch">
+                            <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-surface-400 group-focus-within:text-primary-500 transition-colors"></i>
+                            <input type="text" id="patientSearchInput" data-i18n-prop="placeholder" data-i18n="search_patient_placeholder" placeholder="Search Patient ID..." class="w-full pl-11 pr-24 py-2.5 bg-surface-50 border border-surface-200 rounded-2xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all placeholder:text-surface-400">
+                            <button class="absolute right-1.5 top-1.5 px-4 py-1.5 bg-primary-600 text-white text-xs font-bold rounded-xl hover:bg-primary-700 transition-all shadow-lg shadow-primary-100/50" onclick="app.doctor.searchPatient()" data-i18n="search_btn">Search</button>
+                        </div>
+
+                        <div class="relative w-full group hidden" id="patientDoctorSelect">
+                            <i class="fa-solid fa-user-doctor absolute left-4 top-1/2 -translate-y-1/2 text-surface-400 group-focus-within:text-primary-500 transition-colors"></i>
+                            <input type="text" id="doctorSearchInput" data-i18n-prop="placeholder" data-i18n="search_doc_placeholder" placeholder="Find a Doctor..." class="w-full pl-11 pr-24 py-2.5 bg-surface-50 border border-surface-200 rounded-2xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all placeholder:text-surface-400">
+                            <button class="absolute right-1.5 top-1.5 px-4 py-1.5 bg-primary-600 text-white text-xs font-bold rounded-xl hover:bg-primary-700 transition-all shadow-lg shadow-primary-100/50" onclick="app.patient.searchDoctor()" data-i18n="search_btn">Search</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 md:gap-4">
+                    <div id="notificationArea" class="relative group" onclick="app.ui.toggleNotifs()">
+                        <button class="w-10 h-10 flex items-center justify-center text-surface-600 hover:bg-surface-50 rounded-xl transition-all relative">
+                            <i class="fa-solid fa-bell text-xl"></i>
+                            <span id="notifBadge" class="absolute top-2 right-2 w-4 h-4 bg-danger text-[10px] font-bold text-white rounded-full flex items-center justify-center ring-2 ring-white hidden">0</span>
+                        </button>
+                        
+                        <!-- Notifications Dropdown -->
+                        <div id="notifDropdown" class="absolute top-14 right-0 w-80 bg-white rounded-2xl shadow-2xl border border-surface-100 overflow-hidden hidden transition-all duration-300 scale-95 opacity-0 origin-top-right">
+                            <div class="p-4 border-b border-surface-50 flex items-center justify-between bg-surface-50/50">
+                                <h3 class="text-sm font-bold text-surface-900" data-i18n="notifications">Notifications</h3>
+                                <button class="text-[10px] text-primary-600 font-bold hover:underline">Mark all read</button>
+                            </div>
+                            <div id="notifList" class="max-height-[400px] overflow-y-auto py-2">
+                                <p class="text-center py-8 text-xs text-surface-400 italic" data-i18n="no_notifs">No new notifications</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="roleSwitcher" class="hidden">
+                        <button class="flex items-center gap-2 px-3 py-1.5 bg-surface-50 hover:bg-surface-100 border border-surface-200 rounded-xl transition-all group" onclick="app.ui.toggleRoleSwitch()">
+                            <i class="fa-solid fa-repeat text-surface-400 group-hover:rotate-180 transition-transform duration-500"></i>
+                            <span id="currentRoleLabel" class="text-xs font-bold text-surface-600 uppercase tracking-wider">Patient</span>
+                        </button>
+                    </div>
+                    
+                    <button id="langToggle" class="w-10 h-10 flex items-center justify-center text-primary-600 font-bold hover:bg-primary-50 rounded-xl transition-all" onclick="app.i18n.toggle()">
+                        <span id="langText" class="text-sm">AR</span>
+                    </button>
+                    
+                    <div class="flex items-center gap-3 pl-4 border-l border-surface-100 ml-2">
+                        <div class="user-profile-header items-center gap-3 flex cursor-pointer group" onclick="app.profile.triggerUpload()">
+                            <div class="hidden md:flex flex-col items-end">
+                                <span class="text-sm font-extrabold text-surface-900 leading-none" id="headerName">User Name</span>
+                                <span class="text-[10px] font-semibold text-primary-600 uppercase mt-0.5 tracking-tighter">Verified Account</span>
+                            </div>
+                            <div class="relative w-10 h-10 ring-2 ring-primary-100 rounded-xl overflow-hidden group-hover:ring-primary-500 transition-all duration-300">
+                                <div id="headerAvatar" class="w-full h-full bg-primary-600 flex items-center justify-center text-white text-sm font-bold">U</div>
+                                <div class="absolute inset-0 bg-primary-900/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <i class="fa-solid fa-camera text-white text-xs"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <div class="dashboard-content" id="mainView">
+                <!-- Content injected here -->
+            </div>
+
+            <!-- Pharmacy Section (Injected via JS but structure here for reference) -->
+            <div id="pharmacySearchSection" class="dashboard-content hidden">
+                <div class="content-header">
+                    <div>
+                        <h1 class="page-title">Find Nearby Pharmacies</h1>
+                        <p class="text-muted">Discover pharmacies in your city or based on your location.</p>
+                    </div>
+                    <button class="btn secondary-btn" onclick="app.pharmacy.useLocation()">
+                        <i class="fa-solid fa-location-crosshairs"></i> Use My Location
+                    </button>
+                </div>
+                <div class="card mb-4">
+                    <div class="form-row">
+                        <div class="form-group" style="flex:1;">
+                            <input type="text" id="pharmacyCityInput" placeholder="Enter city name...">
+                        </div>
+                        <button class="btn primary-btn" onclick="app.pharmacy.search()">Search</button>
+                    </div>
+                </div>
+                <div id="pharmacyResults" class="content-grid">
+                    <!-- Results mapping here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <input type="file" id="profilePicInput" class="hidden" accept="image/*" onchange="app.profile.handleUpload(event)">
+    <input type="file" id="prescriptionFileInput" class="hidden" accept="image/*,application/pdf" onchange="app.clinical.handlePrescriptionFile(event)">
+    
+    <!-- Camera Modal -->
+    <div id="cameraModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="card glass">
+                <div class="card-header">
+                    <h2 data-i18n="capture_rx">Capture Prescription</h2>
+                    <button class="btn icon-btn" onclick="app.ui.hideCamera()"><i class="fa-solid fa-times"></i></button>
+                </div>
+                <div style="background:#000; border-radius:12px; overflow:hidden; position:relative; aspect-ratio:4/3; display:flex; align-items:center; justify-content:center;">
+                    <video id="cameraVideo" autoplay playsinline style="width:100%; height:100%; object-fit:cover;"></video>
+                    <canvas id="cameraCanvas" class="hidden"></canvas>
+                </div>
+                <div class="text-center mt-3" style="display:flex; justify-content:center; gap:12px;">
+                    <button class="btn secondary-btn" onclick="app.ui.hideCamera()" data-i18n="cancel">Cancel</button>
+                    <button class="btn primary-btn" onclick="app.clinical.captureImage()"><i class="fa-solid fa-camera"></i> <span data-i18n="capture">Capture</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- authCore.js and authManager.js have been merged into script.js to avoid duplicate/global auth logic -->
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="script.js"></script>
+    </div> <!-- end medical-app -->
+</body>
+</html>
